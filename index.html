@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4e7358" />
+  <meta name="description" content="倉頡輸入法學習與練習網站：每日 10 字打卡挑戰、100 字分級題庫、別名碼比對、易錯字自動降權、近 30 天打卡月曆與 JSON 備份。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="倉頡輸入法｜學習與練習" />
+  <meta property="og:description" content="每日 10 字打卡、100 字分級題庫、別名碼比對、虛擬鍵盤下一碼高亮與 JSON 進度備份。" />
+  <meta property="og:url" content="https://elowen-2026.github.io/cangjie-practice/" />
+  <title>倉頡輸入法｜學習與練習</title>
+  <style>
+    :root {
+      --bg: #f3f6f3;
+      --surface: #ffffff;
+      --surface-soft: #eef4ee;
+      --border: #d0ddd1;
+      --primary: #4e7358;
+      --primary-hover: #3f5e47;
+      --accent: #2d5a3c;
+      --text: #263329;
+      --muted: #5f7063;
+      --danger: #c0392b;
+      --danger-bg: #fff5f3;
+      --danger-border: #ebc7be;
+      --success-bg: #e2f2e6;
+      --success-text: #1f542f;
+      --warn-bg: #fff3e6;
+      --warn-text: #9c4a1a;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(38, 51, 41, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 20px 16px 52px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 22px; font-weight: 700; color: var(--accent); }
+
+    .main-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--surface-soft);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .main-tab {
+      flex: 1;
+      padding: 11px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .main-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(78, 115, 88, 0.25);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .hidden { display: none !important; }
+
+    .daily-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .daily-header h2 { margin: 0; font-size: 20px; color: var(--accent); }
+    .subtitle { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+
+    .streak-badge {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* 30-day Calendar & Backup */
+    .calendar-box {
+      background: #f8fbf8;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .calendar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 5px;
+    }
+
+    .cal-day {
+      height: 26px;
+      border-radius: 6px;
+      background: #e6eee7;
+      border: 1px solid #d4dfd5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .cal-day.done {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .cal-day.today {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .sub-tabs button {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .sub-tabs button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card-progress {
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .flashcard {
+      background: #fafcfa;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .flashcard:hover { border-color: var(--primary); }
+
+    .big-char {
+      font-size: 76px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+      text-align: center;
+      margin: 6px 0;
+    }
+
+    .fc-hint { font-size: 14px; color: var(--muted); margin-top: 8px; }
+    .fc-code { font-size: 32px; font-weight: 700; color: var(--primary); letter-spacing: 4px; margin-top: 8px; }
+    .fc-keys { font-size: 15px; color: var(--muted); margin-top: 6px; }
+
+    .code-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .code-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .card-controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .shortcut-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    button.btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.btn:hover { background: var(--surface-soft); }
+    button.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    button.btn-primary:hover { background: var(--primary-hover); }
+
+    button.btn-ghost {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    button.btn-ghost:hover { background: var(--surface-soft); color: var(--text); }
+
+    .quiz-box { text-align: center; padding: 8px 0; }
+    .quiz-meta { display: flex; justify-content: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+
+    .tag {
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .tag-tricky { background: var(--warn-bg); color: var(--warn-text); border-color: #f0d0b4; }
+
+    .input-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 12px auto 8px;
+      max-width: 390px;
+    }
+
+    .code-input {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 20px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      border: 2px solid #9ab39e;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .code-input:focus { border-color: var(--primary); }
+
+    .feedback { min-height: 30px; font-size: 15px; font-weight: 600; margin: 8px 0 10px; }
+    .action-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+    .status-banner {
+      background: var(--success-bg);
+      color: var(--success-text);
+      padding: 18px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 16px;
+      border: 1px solid #b9dfc2;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #9ab39e;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .mistake-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .badge { background: var(--danger); color: #fff; font-size: 12px; padding: 1px 7px; border-radius: 999px; }
+
+    .wrong-panel {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .wrong-panel-header { font-size: 13px; margin-bottom: 8px; color: #8a2c1d; }
+    .wrong-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .wrong-chip {
+      border: 1px solid #d98a79;
+      background: #fff;
+      color: #8a2c1d;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .kb-wrap {
+      margin-top: 16px;
+      padding: 12px;
+      background: #f6f9f6;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .kb-row { display: flex; justify-content: center; gap: 5px; margin-bottom: 5px; flex-wrap: wrap; }
+
+    .kb-key {
+      min-width: 44px;
+      padding: 6px 4px;
+      background: #fff;
+      border: 1px solid #bfc9c0;
+      border-bottom-width: 3px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
+    }
+
+    .kb-key.next-key {
+      background: #e3f2e7;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(45, 90, 60, 0.22);
+    }
+
+    .kb-key .en { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .kb-key .zh { display: block; font-size: 16px; font-weight: 700; color: var(--text); }
+
+    .cat-section { margin-bottom: 18px; }
+    .cat-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 10px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--surface-soft);
+    }
+
+    .radical-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+
+    .radical-card {
+      background: #fafcfa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .radical-card:hover { border-color: var(--primary); }
+    .radical-card .r-zh { font-size: 28px; font-weight: 700; color: var(--accent); }
+    .radical-card .r-en { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+    .radical-detail {
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .backup-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    footer { text-align: center; margin-top: 14px; font-size: 13px; color: var(--muted); }
+
+    @media (max-width: 640px) {
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+      .calendar-grid { grid-template-columns: repeat(10, 1fr); }
+      .big-char { font-size: 62px; }
+      .kb-key { min-width: 34px; padding: 5px 2px; }
+      .kb-key .zh { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    =====================================================
+    Project : Cangjie Practice (倉頡輸入法｜學習與練習)
+    Author  : elowen-2026
+    Repo    : https://github.com/elowen-2026/cangjie-practice
+    Live    : https://elowen-2026.github.io/cangjie-practice/
+    Updated : 2026-12-29
+    =====================================================
+  -->
+  <div class="container">
+    <header>
+      <h1>倉頡輸入法｜學習與練習</h1>
+      <p>每日 10 字打卡挑戰・100 字分級題庫・別名碼比對・易錯字自動降權・JSON 備份</p>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label">連續打卡</div>
+        <div class="stat-value"><span id="stat-streak">0</span> 天</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">累計練習</div>
+        <div class="stat-value" id="stat-total">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">正確率</div>
+        <div class="stat-value"><span id="stat-accuracy">0</span>%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">待複習錯字</div>
+        <div class="stat-value" id="stat-wrong">0</div>
+      </div>
+    </div>
+
+    <nav class="main-tabs" aria-label="主要功能">
+      <button type="button" class="main-tab active" data-tab="daily" onclick="switchMainTab('daily')">📅 每日挑戰與學習卡</button>
+      <button type="button" class="main-tab" data-tab="practice" onclick="switchMainTab('practice')">✍️ 分級拆碼練習</button>
+      <button type="button" class="main-tab" data-tab="radicals" onclick="switchMainTab('radicals')">📖 字根查詢表</button>
+    </nav>
+
+    <!-- 分頁 1：每日挑戰與學習卡 -->
+    <section id="tab-daily" class="panel">
+      <div class="daily-header">
+        <div>
+          <h2>每日 10 字學習卡與挑戰</h2>
+          <p id="daily-date-label" class="subtitle"></p>
+        </div>
+        <div class="streak-badge">🔥 連續打卡：<span id="streak-count">0</span> 天</div>
+      </div>
+
+      <div class="calendar-box">
+        <div class="calendar-top">
+          <strong>近 30 天打卡月曆</strong>
+          <span id="calendar-summary">本月/近30天已打卡 0 天</span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+      </div>
+
+      <div class="sub-tabs">
+        <button type="button" id="btn-mode-card" class="active" onclick="switchDailyMode('card')">📖 今日 10 字學習卡</button>
+        <button type="button" id="btn-mode-quiz" onclick="switchDailyMode('quiz')">🎯 開始今日打卡挑戰</button>
+      </div>
+
+      <div id="daily-card-mode">
+        <div class="card-progress">學習卡進度：<span id="card-index">1</span> / 10</div>
+        <div class="flashcard" onclick="toggleCardAnswer()">
+          <div class="quiz-meta">
+            <span id="fc-level" class="tag">基礎</span>
+            <span id="fc-tricky" class="tag tag-tricky hidden">易錯</span>
+          </div>
+          <div id="fc-char" class="big-char">明</div>
+          <div id="fc-hint" class="fc-hint">點擊卡片或按空白鍵顯示倉頡碼與拆解</div>
+          <div id="fc-answer" class="hidden">
+            <div id="fc-code" class="fc-code">AB</div>
+            <div id="fc-badges" class="code-badges"></div>
+            <div id="fc-keys" class="fc-keys"></div>
+          </div>
+        </div>
+        <div class="card-controls">
+          <button type="button" class="btn" onclick="changeCard(-1)">⬅ 上一字</button>
+          <button type="button" class="btn btn-primary" onclick="changeCard(1)">下一字 ➡</button>
+        </div>
+        <div class="shortcut-note">快捷鍵：← / → 切換字卡，Space 或 Enter 翻面</div>
+      </div>
+
+      <div id="daily-quiz-mode" class="hidden">
+        <div id="daily-status-banner" class="status-banner hidden">
+          🎉 今日 10 字挑戰已完成並成功打卡！明天再來保持連勝紀錄吧。
+        </div>
+        <div id="daily-quiz-active" class="quiz-box">
+          <div class="card-progress">挑戰進度：<span id="dq-index">1</span> / 10（已自動暫存）</div>
+          <div class="big-char" id="dq-char">明</div>
+          <div class="input-row">
+            <input type="text" id="dq-input" class="code-input" placeholder="輸入英文碼" autocomplete="off" />
+            <button type="button" class="btn btn-primary" onclick="checkDailyAnswer()">送出</button>
+          </div>
+          <div id="dq-feedback" class="feedback"></div>
+          <div id="dq-badges" class="code-badges"></div>
+          <div class="action-row">
+            <button type="button" class="btn" onclick="showDailyHint()">首碼提示</button>
+            <button type="button" class="btn" onclick="showDailyFullAnswer()">顯示完整拆解</button>
+            <button type="button" class="btn-ghost" onclick="resetDailyProgress()">重設今日作答進度</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：自由分級拆碼練習 -->
+    <section id="tab-practice" class="panel hidden">
+      <div class="filter-bar">
+        <div class="filter-group" role="group" aria-label="難度篩選">
+          <button type="button" class="filter-btn active" data-level="all" onclick="setDifficulty('all')">全部 (100)</button>
+          <button type="button" class="filter-btn" data-level="basic" onclick="setDifficulty('basic')">基礎</button>
+          <button type="button" class="filter-btn" data-level="intermediate" onclick="setDifficulty('intermediate')">中階</button>
+          <button type="button" class="filter-btn" data-level="advanced" onclick="setDifficulty('advanced')">進階</button>
+        </div>
+        <label class="mistake-toggle">
+          <input type="checkbox" id="toggle-mistakes-only" onchange="toggleMistakesOnly(this.checked)" />
+          <span>只練易錯字</span>
+          <span id="wrong-count-badge" class="badge">0</span>
+        </label>
+        <button type="button" class="btn-ghost" onclick="clearWrongWords()">清除錯字紀錄</button>
+      </div>
+
+      <div id="wrong-words-panel" class="wrong-panel hidden">
+        <div class="wrong-panel-header">
+          <strong>錯字複習清單（答對 2 次自動降權移出，或點擊字元手動標記已掌握）</strong>
+        </div>
+        <div id="wrong-words-chips" class="wrong-chips"></div>
+      </div>
+
+      <div class="quiz-box">
+        <div class="quiz-meta">
+          <span id="pq-level" class="tag">基礎</span>
+          <span id="pq-tricky" class="tag tag-tricky hidden">易錯</span>
+          <span id="pq-pool-info" class="tag">題庫 100 字</span>
+        </div>
+        <div id="pq-char" class="big-char">明</div>
+        <div class="input-row">
+          <input type="text" id="pq-input" class="code-input" placeholder="輸入英文碼" autocomplete="off" />
+          <button type="button" class="btn btn-primary" onclick="checkPracticeAnswer()">送出</button>
+        </div>
+        <div id="pq-feedback" class="feedback"></div>
+        <div id="pq-badges" class="code-badges"></div>
+        <div class="action-row">
+          <button type="button" class="btn" onclick="showPracticeHint()">首碼提示</button>
+          <button type="button" class="btn" onclick="showPracticeFullAnswer()">顯示拆解</button>
+          <button type="button" class="btn" onclick="nextPracticeWord()">換一題 ↻</button>
+          <button type="button" class="btn" onclick="toggleKeyboard()">切換虛擬鍵盤</button>
+        </div>
+      </div>
+
+      <div id="virtual-keyboard" class="kb-wrap hidden"></div>
+    </section>
+
+    <!-- 分頁 3：字根查詢表 -->
+    <section id="tab-radicals" class="panel hidden">
+      <div id="radicals-container"></div>
+      <div id="radical-detail" class="radical-detail">點擊上方任一字根，查看英文按鍵、口訣與常用輔助字形。</div>
+    </section>
+
+    <div class="backup-bar">
+      <button type="button" class="btn-ghost" onclick="exportProgressJSON()">匯出進度 JSON</button>
+      <label class="btn-ghost" style="cursor:pointer;">
+        匯入進度 JSON
+        <input type="file" id="import-json-input" accept="application/json" class="hidden" onchange="importProgressJSON(event)" />
+      </label>
+    </div>
+
+    <footer>
+      純靜態單頁應用・所有練習進度、打卡紀錄與錯字皆自動儲存於您的瀏覽器（localStorage）<br />
+      <span>Crafted by <strong>Nora Lin</strong>・<a href="https://github.com/elowen-2026/cangjie-practice" target="_blank" rel="noopener noreferrer" style="color:inherit;">GitHub</a></span>
+    </footer>
+  </div>
+
+  <script>
+    // =====================================================
+    // 1. 字根表與別名碼定義
+    // =====================================================
+    console.info(
+      '%c倉頡輸入法｜學習與練習%c by elowen-2026 | https://elowen-2026.github.io/cangjie-practice/',
+      'background:#4e7358;color:#fff;padding:2px 6px;border-radius:4px;font-weight:700;',
+      'color:#5f7063;padding-left:6px;'
+    );
+
+    const radicalGroups = [
+      {
+        title: "哲理類（日月金木水火土）",
+        items: [
+          { key: "A", ch: "日", aux: "曰、⺜、巴變體" },
+          { key: "B", ch: "月", aux: "冂、爫、円" },
+          { key: "C", ch: "金", aux: "釒、八、丷" },
+          { key: "D", ch: "木", aux: "寸、也、才" },
+          { key: "E", ch: "水", aux: "氵、氺、夂" },
+          { key: "F", ch: "火", aux: "灬、小、光上半" },
+          { key: "G", ch: "土", aux: "士" }
+        ]
+      },
+      {
+        title: "筆畫類（竹戈十大中一弓）",
+        items: [
+          { key: "H", ch: "竹", aux: "丿、⺮、身變體" },
+          { key: "I", ch: "戈", aux: "丶、广、厶" },
+          { key: "J", ch: "十", aux: "宀、艹變體" },
+          { key: "K", ch: "大", aux: "乂、犭、ナ" },
+          { key: "L", ch: "中", aux: "丨、衤、聿" },
+          { key: "M", ch: "一", aux: "工、廠、下橫" },
+          { key: "N", ch: "弓", aux: "乛、乙、阝" }
+        ]
+      },
+      {
+        title: "人體類（人心手口）",
+        items: [
+          { key: "O", ch: "人", aux: "亻、入、丘" },
+          { key: "P", ch: "心", aux: "忄、匕、勹" },
+          { key: "Q", ch: "手", aux: "扌、夫、半" },
+          { key: "R", ch: "口", aux: "足左半" }
+        ]
+      },
+      {
+        title: "字型類（尸廿山女田難卜）",
+        items: [
+          { key: "S", ch: "尸", aux: "匚、コ、馬首" },
+          { key: "T", ch: "廿", aux: "艹、並、皿" },
+          { key: "U", ch: "山", aux: "凵、乚、巜" },
+          { key: "V", ch: "女", aux: "糸、巛、亡" },
+          { key: "W", ch: "田", aux: "囗、西、母" },
+          { key: "X", ch: "難", aux: "特殊難字鍵" },
+          { key: "Y", ch: "卜", aux: "辶、言、立" }
+        ]
+      }
+    ];
+
+    const keyToRadical = {};
+    radicalGroups.forEach(g => g.items.forEach(i => keyToRadical[i.key] = i.ch));
+
+    const aliasMap = {
+      "國": ["WCMI", "WIRM"],
+      "室": ["JCMG", "JMIG"],
+      "左": ["KIC", "KM"],
+      "右": ["KIC", "KR"],
+      "覺": ["HBUC", "HBBUU"],
+      "學": ["HBBND", "HBND"],
+      "聽": ["SJBUC", "SJGVP"],
+      "圍": ["WKJ", "WDMQ"],
+      "繼": ["VFHQO", "VFVVI"],
+      "續": ["VFTBC", "VFGWC"],
+      "隨": ["NLHXO", "NLYKB"]
+    };
+
+    // =====================================================
+    // 2. 100 字倉頡題庫
+    // =====================================================
+    const cangjiePool = [
+      { char: "明", code: "AB", desc: "日(A) + 月(B)", level: "basic", tricky: false },
+      { char: "好", code: "VND", desc: "女(V) + 子(ND)", level: "basic", tricky: false },
+      { char: "字", code: "JND", desc: "宀(J) + 子(ND)", level: "basic", tricky: false },
+      { char: "人", code: "O", desc: "人(O)", level: "basic", tricky: false },
+      { char: "山", code: "U", desc: "山(U)", level: "basic", tricky: false },
+      { char: "水", code: "E", desc: "水(E)", level: "basic", tricky: false },
+      { char: "火", code: "F", desc: "火(F)", level: "basic", tricky: false },
+      { char: "木", code: "D", desc: "木(D)", level: "basic", tricky: false },
+      { char: "金", code: "C", desc: "金(C)", level: "basic", tricky: false },
+      { char: "日", code: "A", desc: "日(A)", level: "basic", tricky: false },
+      { char: "月", code: "B", desc: "月(B)", level: "basic", tricky: false },
+      { char: "天", code: "MK", desc: "一(M) + 大(K)", level: "basic", tricky: false },
+      { char: "地", code: "GPD", desc: "土(G) + 也(PD)", level: "basic", tricky: false },
+      { char: "手", code: "Q", desc: "手(Q)", level: "basic", tricky: false },
+      { char: "口", code: "R", desc: "口(R)", level: "basic", tricky: false },
+      { char: "心", code: "P", desc: "心(P)", level: "basic", tricky: false },
+      { char: "石", code: "MR", desc: "一(M) + 口(R)", level: "basic", tricky: false },
+      { char: "田", code: "W", desc: "田(W)", level: "basic", tricky: false },
+      { char: "目", code: "BU", desc: "月(B) + 山(U)", level: "basic", tricky: false },
+      { char: "林", code: "DD", desc: "木(D) + 木(D)", level: "basic", tricky: false },
+      { char: "森", code: "DDD", desc: "木(D) + 木(D) + 木(D)", level: "basic", tricky: false },
+      { char: "休", code: "OD", desc: "人(O) + 木(D)", level: "basic", tricky: false },
+      { char: "男", code: "WKS", desc: "田(W) + 力(KS)", level: "basic", tricky: false },
+      { char: "女", code: "V", desc: "女(V)", level: "basic", tricky: false },
+      { char: "子", code: "ND", desc: "弓(N) + 木(D)", level: "basic", tricky: false },
+      { char: "白", code: "HA", desc: "竹(H) + 日(A)", level: "basic", tricky: false },
+      { char: "中", code: "L", desc: "中(L)", level: "basic", tricky: false },
+      { char: "大", code: "K", desc: "大(K)", level: "basic", tricky: false },
+      { char: "小", code: "NC", desc: "弓(N) + 金(C)", level: "basic", tricky: false },
+      { char: "上", code: "YM", desc: "卜(Y) + 一(M)", level: "basic", tricky: false },
+      { char: "下", code: "MY", desc: "一(M) + 卜(Y)", level: "basic", tricky: false },
+      { char: "左", code: "KM", desc: "大(K) + 工(M)（別名 KIC）", level: "intermediate", tricky: false },
+      { char: "右", code: "KR", desc: "大(K) + 口(R)（別名 KIC）", level: "intermediate", tricky: false },
+      { char: "春", code: "QKA", desc: "手(Q) + 大(K) + 日(A)", level: "intermediate", tricky: false },
+      { char: "秋", code: "HDF", desc: "禾(HD) + 火(F)", level: "intermediate", tricky: false },
+      { char: "星", code: "AHQM", desc: "日(A) + 生(HQM)", level: "intermediate", tricky: false },
+      { char: "氣", code: "ONFD", desc: "气(ON) + 米(FD)", level: "intermediate", tricky: false },
+      { char: "花", code: "TOP", desc: "廿(T) + 化(OP)", level: "intermediate", tricky: false },
+      { char: "草", code: "TAJ", desc: "廿(T) + 早(AJ)", level: "intermediate", tricky: false },
+      { char: "茶", code: "TOD", desc: "廿(T) + 人(O) + 木(D)", level: "intermediate", tricky: false },
+      { char: "語", code: "YRMMR", desc: "言(YR) + 吾(MMR)", level: "intermediate", tricky: false },
+      { char: "讀", code: "YRGWC", desc: "言(YR) + 賣(GWC)", level: "intermediate", tricky: false },
+      { char: "書", code: "LGA", desc: "中(L) + 曰(A)", level: "intermediate", tricky: false },
+      { char: "筆", code: "HLQ", desc: "竹(H) + 聿(LQ)", level: "intermediate", tricky: false },
+      { char: "電", code: "MBWLU", desc: "雨(MB) + 曰(W) + 乚(LU)", level: "intermediate", tricky: false },
+      { char: "網", code: "VFBTU", desc: "糸(VF) + 罔(BTU)", level: "intermediate", tricky: false },
+      { char: "路", code: "RMHER", desc: "足(RM) + 各(HER)", level: "intermediate", tricky: false },
+      { char: "車", code: "JWJ", desc: "十(J) + 田(W) + 十(J)", level: "intermediate", tricky: false },
+      { char: "站", code: "YTYR", desc: "立(YT) + 占(YR)", level: "intermediate", tricky: false },
+      { char: "家", code: "JMSO", desc: "宀(J) + 豕(MSO)", level: "intermediate", tricky: false },
+      { char: "室", code: "JCMG", desc: "宀(J) + 至(CMG)（別名 JMIG）", level: "intermediate", tricky: false },
+      { char: "門", code: "AN", desc: "日(A) + 弓(N)", level: "intermediate", tricky: false },
+      { char: "窗", code: "JCHWK", desc: "宀(J) + 囱(CHWK)", level: "intermediate", tricky: false },
+      { char: "食", code: "OIAV", desc: "人(O) + 良(IAV)", level: "intermediate", tricky: false },
+      { char: "飲", code: "OIVO", desc: "食(OI) + 欠(NO)", level: "intermediate", tricky: false },
+      { char: "友", code: "KE", desc: "大(K) + 又(E)", level: "intermediate", tricky: false },
+      { char: "愛", code: "BBPE", desc: "爫(B) + 冖(B) + 心(P) + 夂(E)", level: "intermediate", tricky: false },
+      { char: "樂", code: "VID", desc: "幺(VI) + 木(D)", level: "intermediate", tricky: false },
+      { char: "走", code: "GYO", desc: "土(G) + 止(Y) + 人(O)", level: "intermediate", tricky: false },
+      { char: "跑", code: "RMPRU", desc: "足(RM) + 包(PRU)", level: "intermediate", tricky: false },
+      { char: "學", code: "HBND", desc: "竹(H) + 冖(B) + 弓(N) + 木(D)", level: "advanced", tricky: true },
+      { char: "習", code: "SMHA", desc: "羽(SM) + 白(HA)", level: "advanced", tricky: true },
+      { char: "覺", code: "HBUC", desc: "𦥯(HB) + 見(BUC)（別名 HBBUU）", level: "advanced", tricky: true },
+      { char: "興", code: "HXBC", desc: "同(BC) 穿插結構", level: "advanced", tricky: true },
+      { char: "際", code: "NLBOF", desc: "阝(NL) + 祭(BOF)", level: "advanced", tricky: true },
+      { char: "影", code: "AFHHH", desc: "景(AF) + 三撇(HHH)", level: "advanced", tricky: true },
+      { char: "聲", code: "GESJ", desc: "士(G) + 殸(ES) + 耳(SJ)", level: "advanced", tricky: true },
+      { char: "聽", code: "SJGVP", desc: "耳(SJ) + 悳(GVP)", level: "advanced", tricky: true },
+      { char: "國", code: "WCMI", desc: "囗(W) + 或(CMI)（別名 WIRM）", level: "advanced", tricky: true },
+      { char: "圍", code: "WDMQ", desc: "囗(W) + 韋(DMQ)（別名 WKJ）", level: "advanced", tricky: true },
+      { char: "事", code: "JLNN", desc: "連體字，中(L) 貫穿", level: "advanced", tricky: true },
+      { char: "乘", code: "HDLP", desc: "禾(HD) + 北(LP)", level: "advanced", tricky: true },
+      { char: "垂", code: "HJTM", desc: "千(HJ) + 廿(T) + 一(M)", level: "advanced", tricky: true },
+      { char: "肅", code: "LXL", desc: "連體對稱字", level: "advanced", tricky: true },
+      { char: "亞", code: "MLLM", desc: "一(M) + 中中(LL) + 一(M)", level: "advanced", tricky: true },
+      { char: "互", code: "MMN", desc: "一(M) + 一(M) + 弓(N)", level: "advanced", tricky: true },
+      { char: "兼", code: "TXC", desc: "廿(T) + 難(X) + 金(C)", level: "advanced", tricky: true },
+      { char: "幽", code: "UII", desc: "山(U) + 幺(VI) 簡化", level: "advanced", tricky: true },
+      { char: "凹", code: "SSU", desc: "尸(S) + 山(U) 變體", level: "advanced", tricky: true },
+      { char: "凸", code: "BSS", desc: "月(B) + 尸(S)", level: "advanced", tricky: true },
+      { char: "飛", code: "NOHTO", desc: "弓(N) + 人(O) + 竹(H) + 廿(T) + 人(O)", level: "advanced", tricky: true },
+      { char: "龍", code: "YBYSP", desc: "立(YB) + 月(B) + 匕(P)", level: "advanced", tricky: true },
+      { char: "龜", code: "NXU", desc: "難(X) 字身取碼", level: "advanced", tricky: true },
+      { char: "馬", code: "SQSF", desc: "尸(S) + 手(Q) + 火(F)", level: "advanced", tricky: true },
+      { char: "鳥", code: "HAF", desc: "竹(H) + 日(A) + 火(F)", level: "advanced", tricky: true },
+      { char: "魚", code: "NWF", desc: "弓(N) + 田(W) + 火(F)", level: "advanced", tricky: true },
+      { char: "鹿", code: "IXP", desc: "广(I) + 難(X) + 比(PP)", level: "advanced", tricky: true },
+      { char: "麥", code: "JOOE", desc: "十(J) + 從(OO) + 夂(E)", level: "advanced", tricky: true },
+      { char: "齒", code: "YMUU", desc: "止(YM) + 凵(U) + 齒部", level: "advanced", tricky: true },
+      { char: "鼎", code: "BUVML", desc: "目(BU) + 鼎足", level: "advanced", tricky: true },
+      { char: "繼", code: "VFVVI", desc: "糸(VF) + 繼身", level: "advanced", tricky: true },
+      { char: "續", code: "VFGWC", desc: "糸(VF) + 賣(GWC)", level: "advanced", tricky: true },
+      { char: "隨", code: "NLYKB", desc: "阝(NL) + 隋(YKB)", level: "advanced", tricky: true },
+      { char: "雖", code: "RYLI", desc: "口(R) + 虫(LI) + 隹", level: "advanced", tricky: true },
+      { char: "遷", code: "YMWV", desc: "辶(Y) + 西(MW) + 遷身", level: "advanced", tricky: true },
+      { char: "耀", code: "FUSMG", desc: "光(FU) + 翟(SMG)", level: "advanced", tricky: true },
+      { char: "譽", code: "HXYMR", desc: "與(HX) + 言(YR)", level: "advanced", tricky: true },
+      { char: "辨", code: "YJLLJ", desc: "辛(YJ) + 刀(L) + 辛(YJ)", level: "advanced", tricky: true },
+      { char: "辯", code: "YJYRJ", desc: "辛(YJ) + 言(YR) + 辛(YJ)", level: "advanced", tricky: true },
+      { char: "贏", code: "YRBN", desc: "亡(YR) + 口(R) + 月(B) + 凡(N)", level: "advanced", tricky: true }
+    ];
+
+    function isValidAnswer(item, input) {
+      const clean = input.replace(/[^A-Za-z]/g, '').toUpperCase();
+      if (!clean) return false;
+      const candidates = new Set([item.code.toUpperCase(), ...(aliasMap[item.char] || []).map(s => s.toUpperCase())]);
+      return candidates.has(clean);
+    }
+
+    function renderCodeBadges(el, code) {
+      el.innerHTML = '';
+      [...code.toUpperCase()].forEach(ch => {
+        const span = document.createElement('span');
+        span.className = 'code-badge';
+        span.textContent = `${ch} ${keyToRadical[ch] || ''}`;
+        el.appendChild(span);
+      });
+    }
+
+    // =====================================================
+    // 3. localStorage 狀態管理
+    // =====================================================
+    const STATS_KEY = 'cj_stats_v1';
+    const CHECKIN_KEY = 'cj_daily_checkin';
+    const WRONG_KEY = 'cj_wrong_words_v1';
+    const DAILY_PROG_KEY = 'cj_daily_progress_v1';
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function formatDateStr(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    const todayStr = formatDateStr(new Date());
+
+    function recordStat(isCorrect) {
+      const s = loadJSON(STATS_KEY, { total: 0, correct: 0 });
+      s.total += 1;
+      if (isCorrect) s.correct += 1;
+      saveJSON(STATS_KEY, s);
+      updateTopStats();
+    }
+
+    function recordWrongWord(char) {
+      const map = loadJSON(WRONG_KEY, {});
+      const prev = map[char] || { count: 0, correctStreak: 0, mastered: false };
+      map[char] = {
+        count: prev.count + 1,
+        correctStreak: 0,
+        lastWrong: todayStr,
+        mastered: false
+      };
+      saveJSON(WRONG_KEY, map);
+      renderWrongWordsUI();
+      updateTopStats();
+    }
+
+    function recordCorrectForWrongWord(char, forceMaster = false) {
+      const map = loadJSON(WRONG_KEY, {});
+      if (!map[char] || map[char].mastered) return;
+      map[char].correctStreak = (map[char].correctStreak || 0) + 1;
+      if (forceMaster || map[char].correctStreak >= 2) {
+        map[char].mastered = true;
+      }
+      saveJSON(WRONG_KEY, map);
+      renderWrongWordsUI();
+      updateTopStats();
+    }
+
+    function markWordMastered(char) {
+      const map = loadJSON(WRONG_KEY, {});
+      if (map[char]) {
+        map[char].mastered = true;
+        saveJSON(WRONG_KEY, map);
+        renderWrongWordsUI();
+        updateTopStats();
+      }
+    }
+
+    function clearWrongWords() {
+      localStorage.removeItem(WRONG_KEY);
+      renderWrongWordsUI();
+      updateTopStats();
+      refreshPracticePool();
+    }
+
+    function updateTopStats() {
+      const s = loadJSON(STATS_KEY, { total: 0, correct: 0 });
+      const c = loadJSON(CHECKIN_KEY, { dates: [], streak: 0 });
+      const w = loadJSON(WRONG_KEY, {});
+      const wrongCount = Object.values(w).filter(v => !v.mastered).length;
+      const acc = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+
+      document.getElementById('stat-streak').textContent = c.streak;
+      document.getElementById('streak-count').textContent = c.streak;
+      document.getElementById('stat-total').textContent = s.total;
+      document.getElementById('stat-accuracy').textContent = acc;
+      document.getElementById('stat-wrong').textContent = wrongCount;
+      document.getElementById('wrong-count-badge').textContent = wrongCount;
+    }
+
+    function renderCalendar30Days() {
+      const c = loadJSON(CHECKIN_KEY, { dates: [], streak: 0 });
+      const dateSet = new Set(c.dates || []);
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+      let doneIn30 = 0;
+
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = formatDateStr(d);
+        const done = dateSet.has(key);
+        if (done) doneIn30 += 1;
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-day' + (done ? ' done' : '') + (i === 0 ? ' today' : '');
+        cell.title = `${key}${done ? '（已打卡）' : ''}`;
+        cell.textContent = String(d.getDate());
+        grid.appendChild(cell);
+      }
+      document.getElementById('calendar-summary').textContent = `近 30 天已打卡 ${doneIn30} 天`;
+    }
+
+    function levelLabel(lv) {
+      if (lv === 'basic') return '基礎';
+      if (lv === 'intermediate') return '中階';
+      return '進階';
+    }
+
+    // =====================================================
+    // 4. 分頁切換
+    // =====================================================
+    let activeTab = 'daily';
+    function switchMainTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.main-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      document.getElementById('tab-daily').classList.toggle('hidden', tab !== 'daily');
+      document.getElementById('tab-practice').classList.toggle('hidden', tab !== 'practice');
+      document.getElementById('tab-radicals').classList.toggle('hidden', tab !== 'radicals');
+    }
+
+    // =====================================================
+    // 5. 每日 10 字學習卡與打卡挑戰（含進度暫存）
+    // =====================================================
+    function getDailyTenWords(dateStr) {
+      let seed = Number(dateStr.split('-').join(''));
+      const rand = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      };
+      return [...cangjiePool].sort(() => rand() - 0.5).slice(0, 10);
+    }
+
+    const dailyWords = getDailyTenWords(todayStr);
+    let currentCardIdx = 0;
+    let activeDailyMode = 'card';
+
+    function loadDailyIdx() {
+      const prog = loadJSON(DAILY_PROG_KEY, {});
+      if (prog.date !== todayStr) return 0;
+      return Math.min(Math.max(Number(prog.idx || 0), 0), dailyWords.length - 1);
+    }
+
+    function saveDailyIdx(idx) {
+      saveJSON(DAILY_PROG_KEY, { date: todayStr, idx });
+    }
+
+    let currentDailyQuizIdx = loadDailyIdx();
+
+    function resetDailyProgress() {
+      currentDailyQuizIdx = 0;
+      saveDailyIdx(0);
+      renderDailyQuiz();
+    }
+
+    function switchDailyMode(mode) {
+      activeDailyMode = mode;
+      document.getElementById('btn-mode-card').classList.toggle('active', mode === 'card');
+      document.getElementById('btn-mode-quiz').classList.toggle('active', mode === 'quiz');
+      document.getElementById('daily-card-mode').classList.toggle('hidden', mode !== 'card');
+      document.getElementById('daily-quiz-mode').classList.toggle('hidden', mode !== 'quiz');
+      if (mode === 'quiz') {
+        checkTodayCompleted();
+        renderDailyQuiz();
+      }
+    }
+
+    function renderFlashcard() {
+      const item = dailyWords[currentCardIdx];
+      document.getElementById('card-index').textContent = currentCardIdx + 1;
+      document.getElementById('fc-char').textContent = item.char;
+      document.getElementById('fc-code').textContent = item.code;
+      document.getElementById('fc-keys').textContent = item.desc;
+      document.getElementById('fc-level').textContent = levelLabel(item.level);
+      document.getElementById('fc-tricky').classList.toggle('hidden', !item.tricky);
+      renderCodeBadges(document.getElementById('fc-badges'), item.code);
+      document.getElementById('fc-answer').classList.add('hidden');
+      document.getElementById('fc-hint').classList.remove('hidden');
+    }
+
+    function toggleCardAnswer() {
+      document.getElementById('fc-answer').classList.toggle('hidden');
+      document.getElementById('fc-hint').classList.toggle('hidden');
+    }
+
+    function changeCard(step) {
+      currentCardIdx = (currentCardIdx + step + dailyWords.length) % dailyWords.length;
+      renderFlashcard();
+    }
+
+    function checkTodayCompleted() {
+      const data = loadJSON(CHECKIN_KEY, { dates: [], streak: 0 });
+      const done = data.dates.includes(todayStr);
+      document.getElementById('daily-status-banner').classList.toggle('hidden', !done);
+      document.getElementById('daily-quiz-active').classList.toggle('hidden', done);
+    }
+
+    function renderDailyQuiz() {
+      const item = dailyWords[currentDailyQuizIdx];
+      document.getElementById('dq-index').textContent = currentDailyQuizIdx + 1;
+      document.getElementById('dq-char').textContent = item.char;
+      document.getElementById('dq-input').value = '';
+      document.getElementById('dq-feedback').textContent = '';
+      document.getElementById('dq-badges').innerHTML = '';
+      document.getElementById('dq-input').focus();
+    }
+
+    function checkDailyAnswer() {
+      const raw = document.getElementById('dq-input').value.trim();
+      if (!raw) return;
+      const item = dailyWords[currentDailyQuizIdx];
+      const fb = document.getElementById('dq-feedback');
+
+      if (isValidAnswer(item, raw)) {
+        recordStat(true);
+        recordCorrectForWrongWord(item.char, false);
+        fb.textContent = `✅ 正確！${item.desc}`;
+        fb.style.color = '#2d5a3c';
+        renderCodeBadges(document.getElementById('dq-badges'), item.code);
+
+        currentDailyQuizIdx += 1;
+        if (currentDailyQuizIdx >= dailyWords.length) {
+          saveDailyIdx(0);
+          completeDailyCheckin();
+        } else {
+          saveDailyIdx(currentDailyQuizIdx);
+          setTimeout(renderDailyQuiz, 600);
+        }
+      } else {
+        recordStat(false);
+        recordWrongWord(item.char);
+        fb.textContent = `❌ 再試一次（首碼：${item.code[0]}，已加入錯字清單）`;
+        fb.style.color = '#c0392b';
+      }
+    }
+
+    function showDailyHint() {
+      const item = dailyWords[currentDailyQuizIdx];
+      const fb = document.getElementById('dq-feedback');
+      fb.textContent = `💡 首碼：${item.code[0]}（${keyToRadical[item.code[0]] || ''}）`;
+      fb.style.color = '#4e7358';
+    }
+
+    function showDailyFullAnswer() {
+      const item = dailyWords[currentDailyQuizIdx];
+      const fb = document.getElementById('dq-feedback');
+      fb.textContent = `📖 正解：${item.code} ｜ ${item.desc}`;
+      fb.style.color = '#4e7358';
+      renderCodeBadges(document.getElementById('dq-badges'), item.code);
+    }
+
+    function completeDailyCheckin() {
+      const data = loadJSON(CHECKIN_KEY, { dates: [], streak: 0 });
+      if (!data.dates.includes(todayStr)) {
+        const y = new Date();
+        y.setDate(y.getDate() - 1);
+        const yStr = formatDateStr(y);
+        data.streak = data.dates.includes(yStr) ? data.streak + 1 : 1;
+        data.dates.push(todayStr);
+        saveJSON(CHECKIN_KEY, data);
+      }
+      updateTopStats();
+      renderCalendar30Days();
+      checkTodayCompleted();
+    }
+
+    // =====================================================
+    // 6. 分級練習 + 錯字自動降權 + 虛擬鍵盤下一碼高亮
+    // =====================================================
+    const filterState = { difficulty: 'all', mistakesOnly: false };
+    let practicePool = [...cangjiePool];
+    let currentPracticeItem = practicePool[0];
+
+    function getFilteredPool() {
+      const wrongMap = loadJSON(WRONG_KEY, {});
+      const activeWrongChars = Object.keys(wrongMap).filter(ch => !wrongMap[ch].mastered);
+      const filtered = cangjiePool.filter(item => {
+        if (filterState.difficulty !== 'all' && item.level !== filterState.difficulty) return false;
+        if (filterState.mistakesOnly) {
+          return activeWrongChars.length > 0 ? activeWrongChars.includes(item.char) : Boolean(item.tricky);
+        }
+        return true;
+      });
+      return filtered.length > 0 ? filtered : cangjiePool;
+    }
+
+    function setDifficulty(level) {
+      filterState.difficulty = level;
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.level === level));
+      refreshPracticePool();
+    }
+
+    function toggleMistakesOnly(checked) {
+      filterState.mistakesOnly = checked;
+      refreshPracticePool();
+    }
+
+    function refreshPracticePool() {
+      practicePool = getFilteredPool();
+      document.getElementById('pq-pool-info').textContent = `題庫 ${practicePool.length} 字`;
+      nextPracticeWord();
+    }
+
+    function highlightNextKey() {
+      const inp = document.getElementById('pq-input');
+      const typed = (inp.value || '').replace(/[^A-Za-z]/g, '').toUpperCase();
+      const target = currentPracticeItem.code.toUpperCase();
+      const nextChar = typed.length < target.length ? target[typed.length] : '';
+
+      document.querySelectorAll('.kb-key').forEach(btn => {
+        btn.classList.toggle('next-key', Boolean(nextChar) && btn.dataset.key === nextChar);
+      });
+    }
+
+    function nextPracticeWord() {
+      const idx = Math.floor(Math.random() * practicePool.length);
+      currentPracticeItem = practicePool[idx];
+      document.getElementById('pq-char').textContent = currentPracticeItem.char;
+      document.getElementById('pq-level').textContent = levelLabel(currentPracticeItem.level);
+      document.getElementById('pq-tricky').classList.toggle('hidden', !currentPracticeItem.tricky);
+      document.getElementById('pq-input').value = '';
+      document.getElementById('pq-feedback').textContent = '';
+      document.getElementById('pq-badges').innerHTML = '';
+      highlightNextKey();
+    }
+
+    function checkPracticeAnswer() {
+      const raw = document.getElementById('pq-input').value.trim();
+      if (!raw) return;
+      const fb = document.getElementById('pq-feedback');
+
+      if (isValidAnswer(currentPracticeItem, raw)) {
+        recordStat(true);
+        recordCorrectForWrongWord(currentPracticeItem.char, filterState.mistakesOnly);
+        fb.textContent = `✅ 正確！${currentPracticeItem.desc}`;
+        fb.style.color = '#2d5a3c';
+        renderCodeBadges(document.getElementById('pq-badges'), currentPracticeItem.code);
+        setTimeout(() => {
+          practicePool = getFilteredPool();
+          document.getElementById('pq-pool-info').textContent = `題庫 ${practicePool.length} 字`;
+          nextPracticeWord();
+        }, 650);
+      } else {
+        recordStat(false);
+        recordWrongWord(currentPracticeItem.char);
+        fb.textContent = `❌ 再試一次（首碼：${currentPracticeItem.code[0]}，已加入錯字清單）`;
+        fb.style.color = '#c0392b';
+      }
+    }
+
+    function showPracticeHint() {
+      const fb = document.getElementById('pq-feedback');
+      fb.textContent = `💡 首碼：${currentPracticeItem.code[0]}（${keyToRadical[currentPracticeItem.code[0]] || ''}）`;
+      fb.style.color = '#4e7358';
+    }
+
+    function showPracticeFullAnswer() {
+      const fb = document.getElementById('pq-feedback');
+      fb.textContent = `📖 正解：${currentPracticeItem.code} ｜ ${currentPracticeItem.desc}`;
+      fb.style.color = '#4e7358';
+      renderCodeBadges(document.getElementById('pq-badges'), currentPracticeItem.code);
+    }
+
+    function renderWrongWordsUI() {
+      const map = loadJSON(WRONG_KEY, {});
+      const entries = Object.entries(map).filter(([, info]) => !info.mastered);
+      const panel = document.getElementById('wrong-words-panel');
+      const chips = document.getElementById('wrong-words-chips');
+      if (entries.length === 0) {
+        panel.classList.add('hidden');
+        chips.innerHTML = '';
+        return;
+      }
+      panel.classList.remove('hidden');
+      chips.innerHTML = '';
+      entries
+        .sort((a, b) => b[1].count - a[1].count)
+        .forEach(([char, info]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'wrong-chip';
+          btn.textContent = `${char} (${info.count}錯 / ${info.correctStreak || 0}對)`;
+          btn.onclick = () => {
+            markWordMastered(char);
+            if (filterState.mistakesOnly) refreshPracticePool();
+          };
+          chips.appendChild(btn);
+        });
+    }
+
+    // =====================================================
+    // 7. 虛擬鍵盤、字根查詢表與 JSON 備份
+    // =====================================================
+    const kbRows = [
+      ['Q','W','E','R','T','Y','U','I','O','P'],
+      ['A','S','D','F','G','H','J','K','L'],
+      ['Z','X','C','V','B','N','M']
+    ];
+
+    function buildVirtualKeyboard() {
+      const wrap = document.getElementById('virtual-keyboard');
+      wrap.innerHTML = '';
+      kbRows.forEach(row => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'kb-row';
+        row.forEach(k => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'kb-key';
+          btn.dataset.key = k;
+          btn.innerHTML = `<span class="en">${k}</span><span class="zh">${keyToRadical[k] || (k === 'Z' ? '重' : '')}</span>`;
+          btn.onclick = () => {
+            const inp = document.getElementById('pq-input');
+            inp.value = (inp.value + k).replace(/[^A-Za-z]/g, '').toUpperCase();
+            inp.focus();
+            highlightNextKey();
+          };
+          rowEl.appendChild(btn);
+        });
+        wrap.appendChild(rowEl);
+      });
+      highlightNextKey();
+    }
+
+    function toggleKeyboard() {
+      document.getElementById('virtual-keyboard').classList.toggle('hidden');
+      highlightNextKey();
+    }
+
+    function renderRadicals() {
+      const container = document.getElementById('radicals-container');
+      const detail = document.getElementById('radical-detail');
+      container.innerHTML = '';
+      radicalGroups.forEach(group => {
+        const sec = document.createElement('div');
+        sec.className = 'cat-section';
+        sec.innerHTML = `<h3 class="cat-title">${group.title}</h3>`;
+        const grid = document.createElement('div');
+        grid.className = 'radical-grid';
+        group.items.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'radical-card';
+          card.innerHTML = `<div class="r-zh">${item.ch}</div><div class="r-en">${item.key}</div>`;
+          card.onclick = () => {
+            detail.innerHTML = `<strong>${item.ch}（按鍵 ${item.key}）</strong>｜常見輔助字形：${item.aux}`;
+          };
+          grid.appendChild(card);
+        });
+        sec.appendChild(grid);
+        container.appendChild(sec);
+      });
+    }
+
+    function exportProgressJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        stats: loadJSON(STATS_KEY, { total: 0, correct: 0 }),
+        checkin: loadJSON(CHECKIN_KEY, { dates: [], streak: 0 }),
+        wrongWords: loadJSON(WRONG_KEY, {}),
+        dailyProgress: loadJSON(DAILY_PROG_KEY, {})
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cangjie-progress-${todayStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importProgressJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          if (data.stats) saveJSON(STATS_KEY, data.stats);
+          if (data.checkin) saveJSON(CHECKIN_KEY, data.checkin);
+          if (data.wrongWords) saveJSON(WRONG_KEY, data.wrongWords);
+          if (data.dailyProgress) saveJSON(DAILY_PROG_KEY, data.dailyProgress);
+          updateTopStats();
+          renderCalendar30Days();
+          renderWrongWordsUI();
+          checkTodayCompleted();
+          currentDailyQuizIdx = loadDailyIdx();
+          refreshPracticePool();
+          alert('進度匯入完成！');
+        } catch {
+          alert('JSON 格式無效，請確認備份檔案。');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    }
+
+    // 輸入防呆與快捷鍵
+    const dqInput = document.getElementById('dq-input');
+    const pqInput = document.getElementById('pq-input');
+
+    dqInput.addEventListener('input', () => {
+      dqInput.value = dqInput.value.replace(/[^A-Za-z]/g, '').toUpperCase();
+    });
+    dqInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkDailyAnswer(); });
+
+    pqInput.addEventListener('input', () => {
+      pqInput.value = pqInput.value.replace(/[^A-Za-z]/g, '').toUpperCase();
+      highlightNextKey();
+    });
+    pqInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkPracticeAnswer(); });
+
+    document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (activeTab === 'daily' && activeDailyMode === 'card') {
+        if (e.key === 'ArrowLeft') changeCard(-1);
+        else if (e.key === 'ArrowRight') changeCard(1);
+        else if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          toggleCardAnswer();
+        }
+      }
+    });
+
+    // 初始化
+    document.getElementById('daily-date-label').textContent = `今日日期：${todayStr}（每日 00:00 自動換新 10 字）`;
+    updateTopStats();
+    renderCalendar30Days();
+    renderFlashcard();
+    checkTodayCompleted();
+    renderWrongWordsUI();
+    refreshPracticePool();
+    buildVirtualKeyboard();
+    renderRadicals();
+  </script>
+</body>
+</html>
